@@ -203,9 +203,21 @@ certificate are not deleted automatically.
 
 ### From GitHub Actions (recommended)
 
-Deployment runs manually from `main` using AWS OIDC, the Cloudflare token secret, and the
-repository variables configured above. The workflow builds the OpenNext bundle with
-`NEXT_PUBLIC_SITE_URL` set to the canonical URL, deploys the stack, and runs the live verification.
+Workflow: `.github/workflows/deploy-website.yml` (**Actions → Deploy website → Run workflow**).
+
+1. Choose the **main** branch. The job refuses to run from any other branch, and the deploy role
+   trusts only `main`.
+2. Optionally override `domain`, `canonical_host`, or `region` for this run; empty inputs fall back
+   to the `WEBSITE_*` repository variables.
+
+The workflow validates the configuration, installs dependencies, assumes `WEBSITE_AWS_ROLE_ARN`
+through OIDC (no stored AWS access keys), builds the OpenNext bundle with `NEXT_PUBLIC_SITE_URL`
+set to the canonical URL and the Provisionless API and verification variables from repository
+variables, deploys the Lambda stack, and runs the live verification. Verification failures fail the
+workflow. A `deploy-website` concurrency group prevents overlapping deploys, and re-running updates
+the existing stack safely. It only runs on `workflow_dispatch`; it never runs on pull requests or
+forks, so the Cloudflare token is not exposed to untrusted code. To roll back, revert the change on
+`main` and run the workflow again.
 
 ### Manually from a checkout
 
