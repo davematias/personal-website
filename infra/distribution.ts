@@ -125,7 +125,21 @@ export function buildWebsiteDistributionConfig(
   const cachedMethods = { Quantity: cachedItems.length, Items: cachedItems };
   const functionAssociations = REDIRECT_ASSOCIATIONS(domain.redirectFunctionArn);
 
+  // CloudFront UpdateDistribution requires these explicit behavior fields when adding a new cache
+  // behavior (the create call would default them, but an update of a newly introduced pattern
+  // fails with "The parameter SmoothStreaming flag is missing" without them).
+  const behaviorDefaults = {
+    SmoothStreaming: false,
+    Compress: false,
+    TrustedSigners: { Enabled: false, Quantity: 0 },
+    TrustedKeyGroups: { Enabled: false, Quantity: 0 },
+    FieldLevelEncryptionId: "",
+    LambdaFunctionAssociations: { Quantity: 0 },
+    GrpcConfig: { Enabled: false },
+  } as const;
+
   const defaultBehavior: DefaultCacheBehavior = {
+    ...behaviorDefaults,
     TargetOriginId: "default",
     ViewerProtocolPolicy: "redirect-to-https",
     AllowedMethods: { ...allowedMethods, CachedMethods: cachedMethods },
@@ -137,6 +151,7 @@ export function buildWebsiteDistributionConfig(
   const orderedCacheBehaviors: CacheBehavior[] = output.behaviors
     .filter((behavior) => behavior.pattern !== "*")
     .map((behavior) => ({
+      ...behaviorDefaults,
       PathPattern: behavior.pattern,
       TargetOriginId: behavior.origin,
       ViewerProtocolPolicy: "redirect-to-https",
