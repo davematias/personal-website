@@ -16,6 +16,7 @@
     "start": "next start",
     "deploy:aws": "node --experimental-strip-types infra/deploy-cli.ts",
     "verify:aws": "node --experimental-strip-types infra/verify-cli.ts",
+    "check:api": "node --experimental-strip-types infra/check-api.ts",
     "lint": "oxlint .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
