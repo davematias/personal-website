@@ -16,7 +16,8 @@ CloudFront, with DNS managed through Cloudflare.
 
 ```text
 personal-website/
-├── src/app/            # App Router pages, layouts, and global styles
+├── src/app/            # App Router pages, layouts, global styles, and styleguide
+├── src/components/ui/  # Light design-system primitives
 ├── docs/               # Deployment and operational documentation
 ├── next.config.ts      # Next.js configuration
 ├── vitest.config.ts    # Unit test configuration
