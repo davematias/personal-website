@@ -95,7 +95,17 @@ describe("CloudflareDns", () => {
     const fake = fakeCloudflare();
     const dns = new CloudflareDns("token", fake.fetchImpl);
     await expect(dns.findZoneId("example.com")).resolves.toBe("zone-1");
-    await expect(dns.findZoneId("missing.example")).rejects.toThrow(/No active Cloudflare zone/);
+    await expect(dns.findZoneId("missing.invalid")).rejects.toThrow(/No active Cloudflare zone/);
+  });
+
+  it("finds the parent zone for a subdomain site host", async () => {
+    const fake = fakeCloudflare();
+    const dns = new CloudflareDns("token", fake.fetchImpl);
+    await expect(dns.findZoneId("portfolio.example.com")).resolves.toBe("zone-1");
+    expect(fake.requests.map((request) => new URL(request.url).searchParams.get("name"))).toEqual([
+      "portfolio.example.com",
+      "example.com",
+    ]);
   });
 
   it("creates a DNS-only CNAME record with automatic TTL", async () => {

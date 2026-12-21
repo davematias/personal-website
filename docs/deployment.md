@@ -31,7 +31,7 @@ the environment fallbacks.
 
 | Option                      | Environment fallback               | Purpose                                                                                                      |
 | --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `--domain <host>`           | `WEBSITE_DOMAIN`                   | Domain and Cloudflare zone, e.g. `example.com`                                                               |
+| `--domain <host>`           | `WEBSITE_DOMAIN`                   | Site domain, e.g. `example.com` or `portfolio.example.com`; Cloudflare zone is the domain or active parent   |
 | `--canonical-host <host>`   | `WEBSITE_CANONICAL_HOST`           | Host that serves the site: `<domain>` or `www.<domain>`; defaults to the domain                              |
 | `--region <region>`         | `AWS_REGION`, `WEBSITE_AWS_REGION` | Region for Lambda, S3, DynamoDB, and SQS; defaults to `us-east-1`. CloudFront and ACM always use `us-east-1` |
 | `--account-id <id>`         | `WEBSITE_AWS_ACCOUNT_ID`           | Optional guard: deploy fails if the AWS credentials belong to a different account                            |
@@ -187,9 +187,12 @@ writes the validation CNAMEs to Cloudflare, waits for issuance, then creates the
 distribution and points both hosts at it with DNS-only (grey cloud) CNAME records. Proxying stays
 off so CloudFront handles TLS and the canonical-host redirect.
 
-Only the apex and `www` (or `www` and apex) are managed by this deployment. Other subdomains are
-separate deployments: point them at their own CloudFront distribution or API Gateway custom domain
-using DNS-only records and their own ACM certificates.
+Only the site host and its `www` alternate (or the apex and `www`) are managed by this deployment.
+A subdomain such as `portfolio.example.com` works too: Cloudflare zone lookup walks up to the active
+parent zone (`example.com`), and the deploy manages `portfolio.example.com` and
+`www.portfolio.example.com` in that zone. Other subdomains are separate deployments: point them at
+their own CloudFront distribution or API Gateway custom domain using DNS-only records and their own
+ACM certificates.
 
 ### Supplying the domain later
 
