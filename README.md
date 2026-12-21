@@ -1,0 +1,67 @@
+# Personal Website
+
+Personal portfolio website for David Matias.
+
+A lean, light-themed Next.js site whose content is served by a custom
+[Provisionless](https://github.com/davematias/provisionless) API and deployed on AWS Lambda and
+CloudFront, with DNS managed through Cloudflare.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router) on [Node.js 26](https://nodejs.org)
+- React 19, strict TypeScript, and Tailwind CSS 4
+- oxlint, oxfmt, and Vitest
+
+## Repository layout
+
+```text
+personal-website/
+├── src/app/            # App Router pages, layouts, and global styles
+├── docs/               # Deployment and operational documentation
+├── next.config.ts      # Next.js configuration
+├── vitest.config.ts    # Unit test configuration
+└── package.json        # Scripts and dependencies
+```
+
+## Prerequisites
+
+- Node.js 26 (pinned in `.nvmrc`) and npm 11 or newer
+- [nvm](https://github.com/nvm-sh/nvm) or any Node version manager that reads `.nvmrc`
+
+## Local development
+
+```bash
+nvm use
+npm install
+npm run dev
+```
+
+The site runs at http://localhost:3000.
+
+## Scripts
+
+| Command                | Purpose                                           |
+| ---------------------- | ------------------------------------------------- |
+| `npm run dev`          | Start the Next.js development server              |
+| `npm run build`        | Create a production build                         |
+| `npm run start`        | Serve the production build                        |
+| `npm run lint`         | Run oxlint                                        |
+| `npm run format`       | Format files with oxfmt                           |
+| `npm run format:check` | Check formatting without writing                  |
+| `npm run typecheck`    | Run the TypeScript compiler with no emit          |
+| `npm run test`         | Run the Vitest test suite                         |
+| `npm run check`        | Run lint, format check, typecheck, and unit tests |
+
+Run `npm run check` and `npm run build` before opening a pull request.
+
+## Environment variables
+
+No environment variables are required by the current scaffold. Provisionless API and deployment
+variables are documented here and in [docs/deployment.md](docs/deployment.md) as they are added.
+
+## Deployment
+
+The site is built with OpenNext and deployed to AWS Lambda behind CloudFront, with an ACM
+certificate and Cloudflare DNS for the custom domain. Deployments use GitHub Actions with OIDC and
+keep credentials out of the repository. See [docs/deployment.md](docs/deployment.md) for the
+deployment documentation.
