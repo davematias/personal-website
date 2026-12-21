@@ -109,6 +109,23 @@ describe("buildWebsiteDistributionConfig", () => {
     ).toBe(true);
   });
 
+  it("includes explicit CloudFront behavior defaults so new patterns can be added on update", () => {
+    expect(config.DefaultCacheBehavior).toMatchObject({
+      SmoothStreaming: false,
+      Compress: false,
+      FieldLevelEncryptionId: "",
+      LambdaFunctionAssociations: { Quantity: 0 },
+    });
+    for (const behavior of config.CacheBehaviors?.Items ?? []) {
+      expect(behavior).toMatchObject({
+        SmoothStreaming: false,
+        Compress: false,
+        FieldLevelEncryptionId: "",
+        LambdaFunctionAssociations: { Quantity: 0 },
+      });
+    }
+  });
+
   it("maps OpenNext behaviors to origins and cache policies without a duplicate wildcard", () => {
     const behaviors = config.CacheBehaviors?.Items ?? [];
     expect(behaviors.map((behavior) => behavior.PathPattern)).toEqual([
