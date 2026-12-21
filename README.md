@@ -43,21 +43,22 @@ The site runs at http://localhost:3000.
 
 ## Scripts
 
-| Command                | Purpose                                           |
-| ---------------------- | ------------------------------------------------- |
-| `npm run dev`          | Start the Next.js development server              |
-| `npm run build`        | Create a production build                         |
-| `npm run build:lambda` | Build the OpenNext Lambda bundle                  |
-| `npm run start`        | Serve the production build                        |
-| `npm run deploy:aws`   | Deploy to AWS and Cloudflare DNS                  |
-| `npm run verify:aws`   | Verify the deployed or local site over HTTP       |
-| `npm run check:api`    | Check the Provisionless API health endpoint       |
-| `npm run lint`         | Run oxlint                                        |
-| `npm run format`       | Format files with oxfmt                           |
-| `npm run format:check` | Check formatting without writing                  |
-| `npm run typecheck`    | Run the TypeScript compiler with no emit          |
-| `npm run test`         | Run the Vitest test suite                         |
-| `npm run check`        | Run lint, format check, typecheck, and unit tests |
+| Command                  | Purpose                                           |
+| ------------------------ | ------------------------------------------------- |
+| `npm run dev`            | Start the Next.js development server              |
+| `npm run build`          | Create a production build                         |
+| `npm run build:lambda`   | Build the OpenNext Lambda bundle                  |
+| `npm run start`          | Serve the production build                        |
+| `npm run deploy:aws`     | Deploy to AWS and Cloudflare DNS                  |
+| `npm run verify:aws`     | Verify the deployed or local site over HTTP       |
+| `npm run check:api`      | Check the Provisionless API health endpoint       |
+| `npm run lint`           | Run oxlint                                        |
+| `npm run format`         | Format files with oxfmt                           |
+| `npm run format:check`   | Check formatting without writing                  |
+| `npm run icons:generate` | Regenerate favicon and app icon assets            |
+| `npm run typecheck`      | Run the TypeScript compiler with no emit          |
+| `npm run test`           | Run the Vitest test suite                         |
+| `npm run check`          | Run lint, format check, typecheck, and unit tests |
 
 Run `npm run check` and `npm run build` before opening a pull request.
 
