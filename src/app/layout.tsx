@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+
+import { siteMetadata, siteViewport } from "@/lib/site";
 
 import "./globals.css";
 
@@ -16,10 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Personal Website",
-  description: "Personal portfolio website for David Matias.",
-};
+export const metadata: Metadata = siteMetadata;
+
+export const viewport: Viewport = siteViewport;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

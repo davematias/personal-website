@@ -12,5 +12,13 @@
   "bracketSameLine": false,
   "bracketSpacing": true,
   "sortPackageJson": false,
-  "ignorePatterns": ["package-lock.json", "next-env.d.ts", ".next", ".open-next", "coverage"]
+  "ignorePatterns": [
+    "package-lock.json",
+    "next-env.d.ts",
+    ".next",
+    ".open-next",
+    "coverage",
+    "**/*.ico",
+    "**/*.png"
+  ]
 }
