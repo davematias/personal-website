@@ -1,3 +1,4 @@
+import { resolveAnalyticsConfig } from "../src/lib/analytics.ts";
 import { securityHeaders } from "../src/lib/security-headers.ts";
 
 export interface WebsiteVerifyOptions {
@@ -10,6 +11,11 @@ export interface WebsiteVerifyOptions {
    * sitemap entries, and redirects are still expected to use `canonicalUrl`.
    */
   fetchBaseUrl?: string;
+  /**
+   * Expect the CSP to include the GA4 origins. Defaults to whether a valid measurement ID is
+   * present in the environment, because verification targets the production deployment.
+   */
+  analytics?: boolean;
   /** Optional expected search-console verification tokens. Defaults to the public env vars. */
   verification?: { google?: string; bing?: string };
   /** Injectable fetch implementation for tests. */
@@ -219,7 +225,12 @@ export async function verifyWebsite(options: WebsiteVerifyOptions): Promise<Veri
   const canonicalUrl = trimTrailingSlash(options.canonicalUrl);
   const fetchBase = trimTrailingSlash(options.fetchBaseUrl ?? options.canonicalUrl);
   const alternateUrl = options.alternateUrl ? trimTrailingSlash(options.alternateUrl) : undefined;
-  const expectedHeaders = securityHeaders({ isDevelopment: false });
+  const expectedHeaders = securityHeaders({
+    isDevelopment: false,
+    analytics:
+      options.analytics ??
+      resolveAnalyticsConfig({ ...process.env, NODE_ENV: "production" }).enabled,
+  });
   const checks: VerifyCheck[] = [];
   let homeHtml = "";
 

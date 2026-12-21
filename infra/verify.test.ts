@@ -5,9 +5,9 @@ import { extractMetaTags, verifyWebsite } from "./verify.ts";
 
 const CANONICAL = "https://example.com";
 
-function successHeaders(): Headers {
+function successHeaders(analytics = false): Headers {
   const headers = new Headers();
-  for (const header of securityHeaders({ isDevelopment: false })) {
+  for (const header of securityHeaders({ isDevelopment: false, analytics })) {
     headers.set(header.key, header.value);
   }
   return headers;
@@ -66,10 +66,12 @@ function successfulFetch(
   options: {
     canonicalUrl?: string;
     verification?: boolean;
+    analytics?: boolean;
     overrides?: (url: URL) => Response | undefined;
   } = {},
 ): (input: string, init?: RequestInit) => Promise<Response> {
   const canonicalUrl = options.canonicalUrl ?? CANONICAL;
+  const headersFor = () => successHeaders(options.analytics);
   return async (input) => {
     const url = new URL(input);
     const overridden = options.overrides?.(url);
@@ -83,25 +85,29 @@ function successfulFetch(
       });
     }
     if (url.pathname === "/styleguide") {
-      return responseWithHeaders(styleguideHtml());
+      return responseWithHeaders(styleguideHtml(), 200, headersFor());
     }
     if (url.pathname === "/sitemap.xml") {
-      const headers = successHeaders();
+      const headers = headersFor();
       headers.set("content-type", "application/xml");
       return new Response(sitemapXml(canonicalUrl), { status: 200, headers });
     }
     if (url.pathname === "/robots.txt") {
-      const headers = successHeaders();
+      const headers = headersFor();
       headers.set("content-type", "text/plain");
       return new Response(robotsTxt(canonicalUrl), { status: 200, headers });
     }
     if (url.pathname === "/__seo-not-found-check__") {
-      return responseWithHeaders(notFoundHtml(), 404);
+      return responseWithHeaders(notFoundHtml(), 404, headersFor());
     }
     if (url.pathname === "/") {
-      return responseWithHeaders(homeHtml(canonicalUrl, { verification: options.verification }));
+      return responseWithHeaders(
+        homeHtml(canonicalUrl, { verification: options.verification }),
+        200,
+        headersFor(),
+      );
     }
-    return responseWithHeaders(notFoundHtml(), 404);
+    return responseWithHeaders(notFoundHtml(), 404, headersFor());
   };
 }
 
@@ -251,6 +257,25 @@ describe("verifyWebsite", () => {
       ok: false,
       detail: expect.stringContaining("expected exactly one <h1>"),
     });
+  });
+
+  it("expects the GA4 CSP origins when analytics verification is enabled", async () => {
+    const withAnalytics = await verifyWebsite({
+      canonicalUrl: CANONICAL,
+      analytics: true,
+      fetchImpl: successfulFetch({ analytics: true }),
+    });
+    expect(withAnalytics.ok).toBe(true);
+
+    const withoutAnalytics = await verifyWebsite({
+      canonicalUrl: CANONICAL,
+      analytics: true,
+      fetchImpl: successfulFetch({ analytics: false }),
+    });
+    expect(withoutAnalytics.ok).toBe(false);
+    expect(
+      withoutAnalytics.checks.find((check) => check.name === "security headers on /"),
+    ).toMatchObject({ ok: false, detail: expect.stringContaining("Content-Security-Policy") });
   });
 
   it("captures network errors per check", async () => {

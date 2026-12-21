@@ -44,16 +44,19 @@ describe("siteEnvironment", () => {
         PROVISIONLESS_API_URL: " https://api.example.com ",
         NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: " google-token ",
         NEXT_PUBLIC_BING_SITE_VERIFICATION: "bing-token",
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: " G-TEST123456 ",
       }),
     ).toEqual({
       PROVISIONLESS_API_URL: "https://api.example.com",
       NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: "google-token",
       NEXT_PUBLIC_BING_SITE_VERIFICATION: "bing-token",
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123456",
     });
     expect(
       siteEnvironment({
         PROVISIONLESS_API_URL: " ",
         NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: undefined,
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: "   ",
       }),
     ).toEqual({});
   });
