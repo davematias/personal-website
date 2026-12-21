@@ -30,7 +30,7 @@ export function buildEnvironment(
 }
 
 export interface WebsiteDeployConfig {
-  /** Registrable domain / Cloudflare zone, for example `example.com`. */
+  /** Site domain, for example `example.com` or `portfolio.example.com` (Cloudflare zone may be a parent). */
   domain: string;
   /** Host that serves the site and receives canonical redirects, for example `example.com`. */
   canonicalHost: string;
@@ -112,7 +112,7 @@ export const DEPLOY_HELP = `Usage: npm run deploy:aws -- [options]
 Deploys the personal website to AWS with Cloudflare DNS.
 
 Options:
-  --domain <host>              Domain and Cloudflare zone (default: $WEBSITE_DOMAIN)
+  --domain <host>              Site domain; Cloudflare zone is found from the domain or parent (default: $WEBSITE_DOMAIN)
   --canonical-host <host>      Canonical host: <domain> or www.<domain> (default: <domain>)
   --region <region>            AWS region for Lambda/S3/DynamoDB/SQS (default: $AWS_REGION or us-east-1)
   --account-id <id>            Expected AWS account id (default: resolved via STS)

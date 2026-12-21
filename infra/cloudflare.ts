@@ -72,15 +72,22 @@ export class CloudflareDns {
   }
 
   async findZoneId(domain: string): Promise<string> {
-    const zones = await this.request<Array<{ id: string; name: string }>>(
-      "GET",
-      `/zones?name=${encodeURIComponent(domain)}&status=active`,
-    );
-    const zone = zones.find((candidate) => candidate.name.toLowerCase() === domain.toLowerCase());
-    if (!zone) {
-      throw new Error(`No active Cloudflare zone found for ${domain}`);
+    const host = domain.trim().replace(/\.$/, "").toLowerCase();
+    const labels = host.split(".");
+    // A site host can be a subdomain of the registered zone (for example
+    // portfolio.example.com lives in the example.com zone), so try each parent host in turn.
+    for (let index = 0; index <= labels.length - 2; index += 1) {
+      const candidateHost = labels.slice(index).join(".");
+      const zones = await this.request<Array<{ id: string; name: string }>>(
+        "GET",
+        `/zones?name=${encodeURIComponent(candidateHost)}&status=active`,
+      );
+      const zone = zones.find((candidate) => candidate.name.toLowerCase() === candidateHost);
+      if (zone) {
+        return zone.id;
+      }
     }
-    return zone.id;
+    throw new Error(`No active Cloudflare zone found for ${domain}`);
   }
 
   private async recordsFor(zoneId: string, name: string): Promise<CloudflareDnsRecord[]> {
