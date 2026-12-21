@@ -48,12 +48,13 @@ canonical host redirects the apex.
 The deploy script passes public runtime variables to both the OpenNext build and the website
 Lambda environment (blank values are omitted):
 
-| Variable                               | Purpose                                                             |
-| -------------------------------------- | ------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | Canonical site URL; set automatically to `https://<canonical-host>` |
-| `PROVISIONLESS_API_URL`                | Public base URL of the existing Provisionless content API           |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console HTML-tag verification token (optional)        |
-| `NEXT_PUBLIC_BING_SITE_VERIFICATION`   | Bing Webmaster Tools HTML-tag verification token (optional)         |
+| Variable                               | Purpose                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | Canonical site URL; set automatically to `https://<canonical-host>`                                           |
+| `PROVISIONLESS_API_URL`                | Public base URL of the existing Provisionless content API                                                     |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console HTML-tag verification token (optional)                                                  |
+| `NEXT_PUBLIC_BING_SITE_VERIFICATION`   | Bing Webmaster Tools HTML-tag verification token (optional)                                                   |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`        | GA4 measurement ID (`G-...`), production + consent only; fed from `WEBSITE_GA_MEASUREMENT_ID` in the workflow |
 
 Do not put secrets in these variables: values are available in browser and Lambda output. Keep
 local secrets in `.env.local` or your shell environment.
@@ -180,7 +181,12 @@ the production AWS account and region deliberately and attach a budget alert.
    # Optional SEO verification tokens:
    gh variable set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION --repo davematias/personal-website --body <token>
    gh variable set NEXT_PUBLIC_BING_SITE_VERIFICATION --repo davematias/personal-website --body <token>
+   # Optional consent-gated GA4 analytics:
+   gh variable set WEBSITE_GA_MEASUREMENT_ID --repo davematias/personal-website --body G-XXXXXXXXXX
    ```
+
+GA4 setup, consent behavior, events, CSP, and verification are documented in
+[analytics.md](analytics.md).
 
 The deploy requests an ACM certificate in `us-east-1` covering the canonical and alternate hosts,
 writes the validation CNAMEs to Cloudflare, waits for issuance, then creates the CloudFront
@@ -270,7 +276,9 @@ Live verification checks over HTTPS that:
 - `/styleguide` is marked `noindex`,
 - `/sitemap.xml` lists the canonical home URL and `/robots.txt` allows crawling and references it,
 - 404 responses are `noindex`,
-- configured search-console verification meta tags match, and
+- configured search-console verification meta tags match,
+- when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is configured, the CSP includes only the GA4 origins and
+  does not include them otherwise, and
 - `https://www.<domain>/` and `https://www.<domain>/?from=alternate` return `301` to the same path
   and query on the canonical host.
 

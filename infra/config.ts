@@ -12,6 +12,7 @@ export function siteEnvironment(
     "PROVISIONLESS_API_URL",
     "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
     "NEXT_PUBLIC_BING_SITE_VERIFICATION",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID",
   ] as const) {
     const value = env[key]?.trim();
     if (value) {
@@ -132,6 +133,7 @@ Environment:
   PROVISIONLESS_API_URL        Public base URL of the Provisionless content API, passed to build and Lambda
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION  Search Console verification token, passed to build and Lambda
   NEXT_PUBLIC_BING_SITE_VERIFICATION    Bing Webmaster verification token, passed to build and Lambda
+  NEXT_PUBLIC_GA_MEASUREMENT_ID         GA4 measurement ID, passed to build and Lambda (consent-gated)
   NEXT_PUBLIC_SITE_URL         Set automatically when the deploy script builds the site
 `;
 

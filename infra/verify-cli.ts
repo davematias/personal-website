@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import { resolveAnalyticsConfig } from "../src/lib/analytics.ts";
 import { deriveAlternateHost, normalizeHostname, siteUrlFor } from "./config.ts";
 import { sleep } from "./resources.ts";
 import { verifyWebsite, type VerifyResult } from "./verify.ts";
@@ -119,12 +120,14 @@ export async function runVerifyCli(
     const targets = resolveVerifyTargets(options);
     const deadline = Date.now() + options.waitSeconds * 1000;
     const verification = verificationFromEnv(env);
+    const analytics = resolveAnalyticsConfig({ ...env, NODE_ENV: "production" }).enabled;
     const fetchBaseUrl = options.fetchUrl?.replace(/\/+$/, "");
     let result: VerifyResult;
     for (;;) {
       result = await verifyWebsite({
         ...targets,
         fetchImpl,
+        analytics,
         verification,
         ...(fetchBaseUrl ? { fetchBaseUrl } : {}),
       });

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { resolveAnalyticsConfig } from "./src/lib/analytics";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -8,7 +9,10 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders({ isDevelopment: process.env.NODE_ENV !== "production" }),
+        headers: securityHeaders({
+          isDevelopment: process.env.NODE_ENV !== "production",
+          analytics: resolveAnalyticsConfig(process.env).enabled,
+        }),
       },
     ];
   },
