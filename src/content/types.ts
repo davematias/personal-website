@@ -59,6 +59,17 @@ export interface Interest {
   description?: string;
 }
 
+export interface Education {
+  id: string;
+  institution: string;
+  degree: string;
+  startDate?: string;
+  endDate?: string;
+  location?: string;
+  description?: string;
+  url?: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -82,5 +93,6 @@ export interface SiteContent {
   certifications: Certification[];
   languages: Language[];
   interests: Interest[];
+  education: Education[];
   projects: Project[];
 }

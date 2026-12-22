@@ -17,6 +17,7 @@ const content: SiteContent = {
   certifications: [],
   languages: [],
   interests: [],
+  education: [],
   projects: [
     {
       id: "p1",

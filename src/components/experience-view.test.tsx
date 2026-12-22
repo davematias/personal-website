@@ -55,6 +55,25 @@ const content: SiteContent = {
     { id: "i1", name: "Running" },
     { id: "i2", name: "Cooking", description: "Sourdough" },
   ],
+  education: [
+    {
+      id: "edu-1",
+      institution: "Instituto Superior Técnico, Lisbon",
+      degree: "MSc, Information Systems & Computer Engineering",
+      startDate: "2010",
+      endDate: "2012",
+      location: "Lisbon, Portugal",
+      url: "https://fenix.tecnico.ulisboa.pt/cursos/meic-a",
+    },
+    {
+      id: "edu-2",
+      institution: "Polytechnic Institute of Leiria",
+      degree: "BSc, Computer Engineering",
+      startDate: "2006",
+      endDate: "2010",
+      location: "Leiria, Portugal",
+    },
+  ],
   projects: [],
 };
 
@@ -109,6 +128,22 @@ describe("ExperienceView", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Interests" })).toBeTruthy();
     expect(screen.getByText("Running")).toBeTruthy();
     expect(screen.getByText(/Sourdough/)).toBeTruthy();
+
+    expect(screen.getByRole("heading", { level: 2, name: "Education" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "MSc, Information Systems & Computer Engineering",
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText("Instituto Superior Técnico, Lisbon")).toBeTruthy();
+    expect(screen.getByText("2010 – 2012")).toBeTruthy();
+    const programme = screen.getByRole("link", {
+      name: "Programme page: MSc, Information Systems & Computer Engineering",
+    });
+    expect(programme.getAttribute("href")).toBe("https://fenix.tecnico.ulisboa.pt/cursos/meic-a");
+    expect(programme.getAttribute("target")).toBe("_blank");
+    expect(programme.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
   it("omits empty optional sections and shows a graceful empty work history state", () => {
@@ -122,6 +157,7 @@ describe("ExperienceView", () => {
           certifications: [],
           languages: [],
           interests: [],
+          education: [],
           projects: [],
         }}
       />,
@@ -133,5 +169,6 @@ describe("ExperienceView", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Certifications" })).toBeNull();
     expect(screen.queryByRole("heading", { level: 2, name: "Languages" })).toBeNull();
     expect(screen.queryByRole("heading", { level: 2, name: "Interests" })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: "Education" })).toBeNull();
   });
 });

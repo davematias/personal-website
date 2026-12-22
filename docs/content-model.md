@@ -17,6 +17,7 @@ Create these content types in the Provisionless admin (the slugs must match exac
 | `certification`   | Yes               | `name` (string, required), `issuer`, `issuedDate`, `credentialUrl`                                                                                                                                                           |
 | `language`        | Yes               | `name` (string, required), `proficiency`                                                                                                                                                                                     |
 | `interest`        | Yes               | `name` (string, required), `description`                                                                                                                                                                                     |
+| `education`       | Yes               | `institution` (string, required), `degree` (string, required), `startDate`, `endDate`, `location`, `description`, `url`                                                                                                      |
 | `project`         | Yes               | `slug` (string, required, lowercase kebab-case and unique), `title` (string, required), `summary` (string, required), `role`, `contributions`, `technologies`, `outcome`, `category`, `url`, `repoUrl`, `featured` (boolean) |
 
 Text fields are trimmed; empty optional fields become `undefined`. For the single `profile` content
@@ -33,6 +34,7 @@ fields once the image field type and picker ship in Provisionless.
 - `certifications`: `issuedDate` descending, then `name`
 - `languages`: `name` ascending
 - `interests`: `name` ascending
+- `education`: `endDate` descending, then `degree`
 - `projects`: `featured` first, then `title`
 - `social-link`: order returned by the API
 
