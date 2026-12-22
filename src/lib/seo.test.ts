@@ -10,6 +10,7 @@ import {
   isProductionSite,
   markdownPathFor,
   pageMetadata,
+  verificationMetadata,
 } from "./seo.ts";
 
 const PROD_ENV = {
@@ -72,6 +73,38 @@ describe("pageMetadata", () => {
       },
       robots: { index: true, follow: true },
     });
+  });
+
+  it("renders Google and Bing verification meta tags when the public env vars are configured", () => {
+    expect(
+      verificationMetadata({
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: " google-token ",
+        NEXT_PUBLIC_BING_SITE_VERIFICATION: "bing-token",
+      }),
+    ).toEqual({
+      google: "google-token",
+      other: { "msvalidate.01": "bing-token" },
+    });
+    expect(verificationMetadata({})).toBeUndefined();
+    expect(
+      verificationMetadata({
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: "  ",
+        NEXT_PUBLIC_BING_SITE_VERIFICATION: "",
+      }),
+    ).toBeUndefined();
+    expect(
+      homeMetadata({
+        ...PROD_ENV,
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: "google-token",
+        NEXT_PUBLIC_BING_SITE_VERIFICATION: "bing-token",
+      }),
+    ).toMatchObject({
+      verification: {
+        google: "google-token",
+        other: { "msvalidate.01": "bing-token" },
+      },
+    });
+    expect(homeMetadata(PROD_ENV).verification).toBeUndefined();
   });
 
   it("marks non-production and noindex pages as not indexable", () => {
