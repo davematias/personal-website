@@ -3,6 +3,8 @@ import type {
   Certification,
   ContactInfo,
   ExperienceItem,
+  Interest,
+  Language,
   Profile,
   Project,
   SiteContent,
@@ -16,6 +18,8 @@ export const SITE_CONTENT_TYPES = {
   experience: "experience",
   skill: "skill",
   certification: "certification",
+  language: "language",
+  interest: "interest",
   project: "project",
   socialLink: "social-link",
 } as const;
@@ -247,6 +251,28 @@ export function mapCertifications(entries: ProvisionlessContentEntry[]): Certifi
     });
 }
 
+export function mapLanguages(entries: ProvisionlessContentEntry[]): Language[] {
+  const contentType = SITE_CONTENT_TYPES.language;
+  return entries
+    .map((entry) => ({
+      id: entry.id,
+      name: requiredString(contentType, entry, "name"),
+      ...definedOnly({ proficiency: optionalString(contentType, entry, "proficiency") }),
+    }))
+    .sort((left, right) => left.name.localeCompare(right.name));
+}
+
+export function mapInterests(entries: ProvisionlessContentEntry[]): Interest[] {
+  const contentType = SITE_CONTENT_TYPES.interest;
+  return entries
+    .map((entry) => ({
+      id: entry.id,
+      name: requiredString(contentType, entry, "name"),
+      ...definedOnly({ description: optionalString(contentType, entry, "description") }),
+    }))
+    .sort((left, right) => left.name.localeCompare(right.name));
+}
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function mapProjects(entries: ProvisionlessContentEntry[]): Project[] {
@@ -301,6 +327,8 @@ export function mapSiteContent(raw: RawSiteContent): SiteContent {
     experience: mapExperience(raw.experience),
     skills: mapSkills(raw.skill),
     certifications: mapCertifications(raw.certification),
+    languages: mapLanguages(raw.language),
+    interests: mapInterests(raw.interest),
     projects: mapProjects(raw.project),
   };
 }

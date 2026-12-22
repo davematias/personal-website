@@ -15,6 +15,8 @@ Create these content types in the Provisionless admin (the slugs must match exac
 | `experience`      | Yes               | `company` (string, required), `title` (string, required), `startDate`, `endDate`, `location`, `summary`, `highlights`                                                                                                        |
 | `skill`           | Yes               | `name` (string, required), `category`, `featured` (boolean)                                                                                                                                                                  |
 | `certification`   | Yes               | `name` (string, required), `issuer`, `issuedDate`, `credentialUrl`                                                                                                                                                           |
+| `language`        | Yes               | `name` (string, required), `proficiency`                                                                                                                                                                                     |
+| `interest`        | Yes               | `name` (string, required), `description`                                                                                                                                                                                     |
 | `project`         | Yes               | `slug` (string, required, lowercase kebab-case and unique), `title` (string, required), `summary` (string, required), `role`, `contributions`, `technologies`, `outcome`, `category`, `url`, `repoUrl`, `featured` (boolean) |
 
 Text fields are trimmed; empty optional fields become `undefined`. For the single `profile` content
@@ -29,6 +31,8 @@ fields once the image field type and picker ship in Provisionless.
 - `experience`: `startDate` descending, then `title`
 - `skills`: `featured` first, then `category`, then `name`
 - `certifications`: `issuedDate` descending, then `name`
+- `languages`: `name` ascending
+- `interests`: `name` ascending
 - `projects`: `featured` first, then `title`
 - `social-link`: order returned by the API
 
