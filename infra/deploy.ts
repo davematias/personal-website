@@ -76,7 +76,12 @@ import {
 import { GetCallerIdentityCommand, STSClient } from "@aws-sdk/client-sts";
 
 import { CloudflareDns, type ValidationRecord } from "./cloudflare.ts";
-import { buildEnvironment, siteEnvironment, type WebsiteDeployConfig } from "./config.ts";
+import {
+  apiCredentialEnvironment,
+  buildEnvironment,
+  siteEnvironment,
+  type WebsiteDeployConfig,
+} from "./config.ts";
 import {
   buildOrigins,
   buildWebsiteDistributionConfig,
@@ -1108,6 +1113,7 @@ async function runDeploy(
     NODE_ENV: "production",
     NEXT_PUBLIC_SITE_URL: config.siteUrl,
     ...siteEnvironment(),
+    ...apiCredentialEnvironment(),
     CACHE_BUCKET_NAME: names.assetsBucket,
     CACHE_BUCKET_REGION: config.region,
     CACHE_DYNAMO_TABLE: names.tagCacheTable,
