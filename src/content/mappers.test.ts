@@ -233,6 +233,27 @@ describe("mapSiteContent", () => {
     expect(mapSiteContent(raw).profile.name).toBe("New Name");
   });
 
+  it("orders roles with the same start year by end date to keep reverse chronology", () => {
+    const raw = rawFixture({
+      experience: [
+        entry(
+          "experience",
+          { company: "Short Co", title: "Engineer", startDate: "2018", endDate: "2018" },
+          "short",
+        ),
+        entry(
+          "experience",
+          { company: "Long Co", title: "Engineer", startDate: "2018", endDate: "2021" },
+          "long",
+        ),
+      ],
+    });
+    expect(mapSiteContent(raw).experience.map((item) => item.company)).toEqual([
+      "Long Co",
+      "Short Co",
+    ]);
+  });
+
   it("supports empty optional collections", () => {
     const content = mapSiteContent(
       rawFixture({

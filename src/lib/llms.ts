@@ -19,6 +19,9 @@ function dateRange(item: Pick<ExperienceItem, "startDate" | "endDate">): string 
   if (!item.startDate) {
     return undefined;
   }
+  if (item.endDate === item.startDate) {
+    return item.startDate;
+  }
   return `${item.startDate} – ${item.endDate ?? "Present"}`;
 }
 

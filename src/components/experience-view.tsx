@@ -8,8 +8,12 @@ export interface ExperienceViewProps {
 
 function sortedExperience(experience: SiteContent["experience"]): SiteContent["experience"] {
   return [...experience].sort((left, right) => {
-    const dateOrder = (right.startDate ?? "").localeCompare(left.startDate ?? "");
-    return dateOrder !== 0 ? dateOrder : left.title.localeCompare(right.title);
+    const startOrder = (right.startDate ?? "").localeCompare(left.startDate ?? "");
+    if (startOrder !== 0) {
+      return startOrder;
+    }
+    const endOrder = (right.endDate ?? "9999").localeCompare(left.endDate ?? "9999");
+    return endOrder !== 0 ? endOrder : left.title.localeCompare(right.title);
   });
 }
 
