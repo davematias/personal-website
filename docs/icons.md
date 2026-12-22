@@ -15,6 +15,7 @@ the design tokens.
 | `public/icons/icon-192.png`          | Web app manifest icon                                            |
 | `public/icons/icon-512.png`          | Web app manifest icon                                            |
 | `public/icons/icon-maskable-512.png` | Maskable Android icon with the mark inside the central safe area |
+| `public/social-preview.png`          | 1200x630 Open Graph / Twitter Card social preview image          |
 
 `src/app/manifest.ts` describes the web app manifest (`name`, `short_name`, display `standalone`,
 theme/background colors, and icon entries with `any`/`maskable` purposes) and the root layout

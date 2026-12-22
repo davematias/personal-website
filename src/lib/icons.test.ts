@@ -3,7 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { SITE_BACKGROUND_COLOR, SITE_THEME_COLOR, siteMetadata, siteViewport } from "./site.ts";
+import { homeMetadata } from "./seo.ts";
+import { SITE_BACKGROUND_COLOR, SITE_THEME_COLOR, siteViewport } from "./site.ts";
 
 const ROOT = process.cwd();
 
@@ -23,9 +24,12 @@ describe("site theme constants", () => {
   });
 
   it("wire the manifest and theme color through root metadata/viewport", () => {
-    expect(siteMetadata).toMatchObject({
-      title: "Personal Website",
-      description: "Personal portfolio website for David Matias.",
+    const metadata = homeMetadata({
+      NODE_ENV: "production",
+      NEXT_PUBLIC_SITE_URL: "https://example.com",
+    });
+    expect(metadata).toMatchObject({
+      title: "David Matias — Software Engineer",
       applicationName: "David Matias",
       manifest: "/manifest.webmanifest",
     });
@@ -57,6 +61,7 @@ describe("icon assets", () => {
       width: 512,
       height: 512,
     });
+    expect(readPngSize("public/social-preview.png")).toEqual({ width: 1200, height: 630 });
   });
 
   it("provides the scalable SVG icon with the design-system accent and accessible title", () => {
