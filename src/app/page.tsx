@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/json-ld";
 import { Badge, ButtonLink, Card, Heading, Section } from "@/components/ui";
+import { homeContent } from "@/content/home";
 import { homeJsonLd, homeMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = homeMetadata();
@@ -13,13 +14,11 @@ export default function HomePage() {
       <main>
         <Section id="intro">
           <div className="max-w-narrow">
-            <Badge>Portfolio</Badge>
+            <Badge>{homeContent.eyebrow}</Badge>
             <Heading as="h1" className="mt-4">
-              Personal Website
+              {homeContent.heading}
             </Heading>
-            <p className="mt-4 text-lead text-muted">
-              The portfolio of David Matias is being rebuilt here.
-            </p>
+            <p className="mt-4 text-lead text-muted">{homeContent.intro}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#design-system">View the design system</ButtonLink>
             </div>
@@ -28,8 +27,8 @@ export default function HomePage() {
 
         <Section
           id="design-system"
-          title="Design system"
-          description="Light-first tokens, typography, and accessible primitives ready for the portfolio pages."
+          title={homeContent.designSystemTitle}
+          description={homeContent.designSystemDescription}
         >
           <Card className="max-w-narrow">
             <p className="text-muted">

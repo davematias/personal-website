@@ -100,6 +100,22 @@ function successfulFetch(
     if (url.pathname === "/__seo-not-found-check__") {
       return responseWithHeaders(notFoundHtml(), 404, headersFor());
     }
+    if (url.pathname === "/llms.txt") {
+      const headers = headersFor();
+      headers.set("content-type", "text/plain; charset=utf-8");
+      return new Response(
+        `# David Matias\n\n> Summary\n\n## Pages\n\n- [Home](${canonicalUrl}/)\n- [llms-full.txt](${canonicalUrl}/llms-full.txt)\n`,
+        { status: 200, headers },
+      );
+    }
+    if (url.pathname === "/llms-full.txt") {
+      const headers = headersFor();
+      headers.set("content-type", "text/plain; charset=utf-8");
+      return new Response(`# David Matias\n\nCanonical site: ${canonicalUrl}\n`, {
+        status: 200,
+        headers,
+      });
+    }
     if (url.pathname === "/") {
       return responseWithHeaders(
         homeHtml(canonicalUrl, { verification: options.verification }),
@@ -151,6 +167,8 @@ describe("verifyWebsite", () => {
         "styleguide is noindex",
         "sitemap.xml",
         "robots.txt",
+        "llms.txt",
+        "llms-full.txt",
         "404 responses are not indexed",
         "search console verification meta tags",
         "redirect /?from=alternate from alternate host",
@@ -256,6 +274,32 @@ describe("verifyWebsite", () => {
     expect(result.checks.find((check) => check.name === "heading hierarchy on /")).toMatchObject({
       ok: false,
       detail: expect.stringContaining("expected exactly one <h1>"),
+    });
+  });
+
+  it("reports missing or malformed llms.txt and llms-full.txt", async () => {
+    const result = await verifyWebsite({
+      canonicalUrl: CANONICAL,
+      fetchImpl: successfulFetch({
+        overrides: (url) => {
+          if (url.pathname === "/llms.txt") {
+            return responseWithHeaders("plain text without structure", 200);
+          }
+          if (url.pathname === "/llms-full.txt") {
+            return new Response("not here", { status: 404 });
+          }
+          return undefined;
+        },
+      }),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.checks.find((check) => check.name === "llms.txt")).toMatchObject({
+      ok: false,
+      detail: expect.stringContaining("missing H1 title"),
+    });
+    expect(result.checks.find((check) => check.name === "llms-full.txt")).toMatchObject({
+      ok: false,
+      detail: expect.stringContaining("expected 200"),
     });
   });
 

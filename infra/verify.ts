@@ -338,6 +338,53 @@ export async function verifyWebsite(options: WebsiteVerifyOptions): Promise<Veri
     checks.push({ name: "robots.txt", ok: false, detail: describeError(error) });
   }
 
+  // llms.txt index for AI assistants.
+  try {
+    const response = await fetchImpl(`${fetchBase}/llms.txt`, { redirect: "manual" });
+    const body = await response.text();
+    const problems: string[] = [];
+    if (response.status !== 200) problems.push(`expected 200, got ${response.status}`);
+    if (!response.headers.get("content-type")?.includes("text/plain")) {
+      problems.push(`unexpected content-type ${response.headers.get("content-type") ?? "missing"}`);
+    }
+    if (!/^# \S/m.test(body)) problems.push("missing H1 title");
+    if (!/^> \S/m.test(body)) problems.push("missing blockquote summary");
+    if (!/^## \S/m.test(body)) problems.push("missing H2 section");
+    if (!body.includes(`[llms-full.txt](${canonicalUrl}/llms-full.txt)`)) {
+      problems.push("missing llms-full.txt link");
+    }
+    if (!body.includes(`${canonicalUrl}/`)) problems.push("missing canonical site links");
+    checks.push({
+      name: "llms.txt",
+      ok: problems.length === 0,
+      ...(problems.length > 0 ? { detail: problems.join("; ") } : {}),
+    });
+  } catch (error) {
+    checks.push({ name: "llms.txt", ok: false, detail: describeError(error) });
+  }
+
+  // llms-full.txt complete Markdown corpus.
+  try {
+    const response = await fetchImpl(`${fetchBase}/llms-full.txt`, { redirect: "manual" });
+    const body = await response.text();
+    const problems: string[] = [];
+    if (response.status !== 200) problems.push(`expected 200, got ${response.status}`);
+    if (!response.headers.get("content-type")?.includes("text/plain")) {
+      problems.push(`unexpected content-type ${response.headers.get("content-type") ?? "missing"}`);
+    }
+    if (!/^# \S/m.test(body)) problems.push("missing H1 title");
+    if (!body.includes(`Canonical site: ${canonicalUrl}`)) {
+      problems.push("missing canonical site reference");
+    }
+    checks.push({
+      name: "llms-full.txt",
+      ok: problems.length === 0,
+      ...(problems.length > 0 ? { detail: problems.join("; ") } : {}),
+    });
+  } catch (error) {
+    checks.push({ name: "llms-full.txt", ok: false, detail: describeError(error) });
+  }
+
   // 404 responses must not be indexed.
   try {
     const response = await fetchImpl(`${fetchBase}/__seo-not-found-check__`, {

@@ -27,6 +27,11 @@ export function canonicalUrlFor(baseUrl: string, path: string): string {
   return `${normalizedBase}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** Markdown alternative for an indexable page path, when one exists. */
+export function markdownPathFor(path: string): string | undefined {
+  return path === "/" ? "/index.md" : undefined;
+}
+
 export interface PageMetadataOptions {
   title: string;
   description: string;
@@ -47,6 +52,7 @@ export function pageMetadata({
   const image = `${baseUrl}${SOCIAL_PREVIEW_PATH}`;
   const production = isProductionSite(env);
   const indexable = production && !noindex;
+  const markdownPath = noindex ? undefined : markdownPathFor(path);
 
   return {
     metadataBase: new URL(baseUrl),
@@ -54,7 +60,10 @@ export function pageMetadata({
     description,
     applicationName: SITE_NAME,
     manifest: "/manifest.webmanifest",
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      ...(markdownPath ? { types: { "text/markdown": `${baseUrl}${markdownPath}` } } : {}),
+    },
     openGraph: {
       title,
       description,
