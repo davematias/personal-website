@@ -160,7 +160,6 @@ export function mapProfile(entries: ProvisionlessContentEntry[]): Profile {
       summary: optionalString(contentType, entry, "summary"),
       about: optionalString(contentType, entry, "about"),
       location: optionalString(contentType, entry, "location"),
-      avatarUrl: httpUrl(contentType, entry, "avatarUrl", false),
     }),
   };
 }
@@ -283,8 +282,6 @@ export function mapProjects(entries: ProvisionlessContentEntry[]): Project[] {
           category: optionalString(contentType, entry, "category"),
           url: httpUrl(contentType, entry, "url", false),
           repoUrl: httpUrl(contentType, entry, "repoUrl", false),
-          imageUrl: httpUrl(contentType, entry, "imageUrl", false),
-          imageAlt: optionalString(contentType, entry, "imageAlt"),
         }),
         featured: booleanField(contentType, entry, "featured"),
       };
