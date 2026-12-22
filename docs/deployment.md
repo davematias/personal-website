@@ -275,6 +275,7 @@ Live verification checks over HTTPS that:
   valid `Person`, `WebSite`, and `ProfilePage` JSON-LD,
 - `/styleguide` is marked `noindex`,
 - `/sitemap.xml` lists the canonical home URL and `/robots.txt` allows crawling and references it,
+- `/llms.txt` and `/llms-full.txt` return `text/plain` with the expected LLM index/corpus structure,
 - 404 responses are `noindex`,
 - configured search-console verification meta tags match,
 - when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is configured, the CSP includes only the GA4 origins and
