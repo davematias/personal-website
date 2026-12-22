@@ -6,6 +6,9 @@ export function experienceDateRange(startDate?: string, endDate?: string): strin
   if (!startDate) {
     return undefined;
   }
+  if (endDate === startDate) {
+    return startDate;
+  }
   return `${startDate} – ${endDate ?? "Present"}`;
 }
 
