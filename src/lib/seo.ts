@@ -173,6 +173,12 @@ export function buildSitemap(env: SiteEnv = process.env): MetadataRoute.Sitemap 
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 }
 

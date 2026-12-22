@@ -153,12 +153,13 @@ describe("structured data", () => {
 });
 
 describe("sitemap and robots", () => {
-  it("lists the canonical home and experience URLs with lastmod", () => {
+  it("lists the canonical home, experience, and projects URLs with lastmod", () => {
     const entries = buildSitemap(PROD_ENV);
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(3);
     expect(entries.map((entry) => entry.url)).toEqual([
       "https://example.com/",
       "https://example.com/experience",
+      "https://example.com/projects",
     ]);
     expect(entries[0]).toMatchObject({
       url: "https://example.com/",
@@ -167,6 +168,7 @@ describe("sitemap and robots", () => {
     });
     expect(entries[0]?.lastModified).toBeInstanceOf(Date);
     expect(entries[1]).toMatchObject({ priority: 0.8 });
+    expect(entries[2]).toMatchObject({ priority: 0.8 });
   });
 
   it("allows crawling and references the sitemap only in production", () => {
