@@ -6,6 +6,7 @@ import { AnalyticsConsent } from "@/components/analytics-consent";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getSiteContent } from "@/content/site-content";
 import { resolveAnalyticsConfig } from "@/lib/analytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteViewport } from "@/lib/site";
 
@@ -33,8 +34,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = siteViewport;
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const analytics = resolveAnalyticsConfig(process.env);
+  const content = await getSiteContent();
 
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
@@ -49,7 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
           {children}
         </main>
-        <SiteFooter showCookieSettings={analytics.enabled} />
+        <SiteFooter showCookieSettings={analytics.enabled} contact={content.contact} />
         <SiteAnalytics measurementId={analytics.measurementId} enabled={analytics.enabled} />
         <AnalyticsConsent enabled={analytics.enabled} />
       </body>
