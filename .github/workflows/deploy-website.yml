@@ -54,7 +54,7 @@ jobs:
           : "${AWS_ROLE_ARN:?Set the WEBSITE_AWS_ROLE_ARN repository variable}"
           : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN repository secret}"
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
