@@ -31,7 +31,7 @@ export default function StyleguidePage() {
           { name: "Styleguide", path: "/styleguide" },
         ])}
       />
-      <main>
+      <div>
         <Section id="overview">
           <div className="max-w-narrow">
             <Badge>Internal reference</Badge>
@@ -171,7 +171,7 @@ export default function StyleguidePage() {
             <blockquote>Simple systems are easier to maintain and evolve.</blockquote>
           </Prose>
         </Section>
-      </main>
+      </div>
     </>
   );
 }

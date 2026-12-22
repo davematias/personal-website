@@ -8,6 +8,7 @@ import {
   homeJsonLd,
   homeMetadata,
   isProductionSite,
+  markdownPathFor,
   pageMetadata,
 } from "./seo.ts";
 
@@ -153,15 +154,63 @@ describe("structured data", () => {
 });
 
 describe("sitemap and robots", () => {
-  it("lists the canonical home URL with lastmod", () => {
+  it("lists the canonical home, experience, and projects URLs with lastmod", () => {
     const entries = buildSitemap(PROD_ENV);
-    expect(entries).toHaveLength(1);
+    expect(entries).toHaveLength(3);
+    expect(entries.map((entry) => entry.url)).toEqual([
+      "https://example.com/",
+      "https://example.com/experience",
+      "https://example.com/projects",
+    ]);
     expect(entries[0]).toMatchObject({
       url: "https://example.com/",
       changeFrequency: "monthly",
       priority: 1,
     });
     expect(entries[0]?.lastModified).toBeInstanceOf(Date);
+    expect(entries[1]).toMatchObject({ priority: 0.8 });
+    expect(entries[2]).toMatchObject({ priority: 0.8 });
+  });
+
+  it("includes project case-study URLs when projects are provided", () => {
+    const entries = buildSitemap(PROD_ENV, [{ slug: "alpha" }, { slug: "beta" }]);
+    expect(entries.map((entry) => entry.url)).toEqual([
+      "https://example.com/",
+      "https://example.com/experience",
+      "https://example.com/projects",
+      "https://example.com/projects/alpha",
+      "https://example.com/projects/beta",
+    ]);
+  });
+
+  it("maps indexable pages to their Markdown alternatives", () => {
+    expect(markdownPathFor("/")).toBe("/index.md");
+    expect(markdownPathFor("/experience")).toBe("/experience.md");
+    expect(markdownPathFor("/projects")).toBe("/projects.md");
+    expect(markdownPathFor("/projects/alpha")).toBe("/projects/alpha.md");
+    expect(markdownPathFor("/styleguide")).toBeUndefined();
+  });
+
+  it("advertises Markdown alternates through page metadata", () => {
+    const experience = pageMetadata({
+      title: "Experience",
+      description: "Experience page",
+      path: "/experience",
+      env: PROD_ENV,
+    });
+    expect(experience.alternates).toMatchObject({
+      canonical: "https://example.com/experience",
+      types: { "text/markdown": "https://example.com/experience.md" },
+    });
+    const project = pageMetadata({
+      title: "Project",
+      description: "Project page",
+      path: "/projects/alpha",
+      env: PROD_ENV,
+    });
+    expect(project.alternates).toMatchObject({
+      types: { "text/markdown": "https://example.com/projects/alpha.md" },
+    });
   });
 
   it("allows crawling and references the sitemap only in production", () => {

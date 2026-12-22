@@ -29,7 +29,19 @@ export function canonicalUrlFor(baseUrl: string, path: string): string {
 
 /** Markdown alternative for an indexable page path, when one exists. */
 export function markdownPathFor(path: string): string | undefined {
-  return path === "/" ? "/index.md" : undefined;
+  if (path === "/") {
+    return "/index.md";
+  }
+  if (path === "/experience") {
+    return "/experience.md";
+  }
+  if (path === "/projects") {
+    return "/projects.md";
+  }
+  if (/^\/projects\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)) {
+    return `${path}.md`;
+  }
+  return undefined;
 }
 
 export interface PageMetadataOptions {
@@ -157,15 +169,37 @@ export function breadcrumbJsonLd(
   };
 }
 
-export function buildSitemap(env: SiteEnv = process.env): MetadataRoute.Sitemap {
+export function buildSitemap(
+  env: SiteEnv = process.env,
+  projects: ReadonlyArray<{ slug: string }> = [],
+): MetadataRoute.Sitemap {
   const baseUrl = siteUrl(env);
+  const lastModified = new Date();
   return [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: `${baseUrl}/experience`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    ...projects.map((project) => ({
+      url: `${baseUrl}/projects/${project.slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
   ];
 }
 

@@ -12,6 +12,7 @@ next-env.d.ts
 
 # testing
 /coverage
+/.lighthouseci/
 
 # misc
 .DS_Store

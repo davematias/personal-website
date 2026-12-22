@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ANALYTICS_OPEN_PREFERENCES_EVENT } from "@/lib/analytics";
@@ -36,5 +36,43 @@ describe("SiteFooter", () => {
     } finally {
       window.removeEventListener(ANALYTICS_OPEN_PREFERENCES_EVENT, onOpen);
     }
+  });
+
+  it("renders footer contact email and safe social links from the content model", () => {
+    render(
+      <SiteFooter
+        contact={{
+          email: "hello@example.com",
+          links: [
+            { label: "GitHub", url: "https://github.com/davematias" },
+            { label: "LinkedIn", url: "https://linkedin.com/in/davematias" },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Get in touch")).toBeTruthy();
+    const email = screen.getByRole("link", { name: "hello@example.com" });
+    expect(email.getAttribute("href")).toBe("mailto:hello@example.com");
+
+    const list = screen.getByRole("list", { name: "Footer contact links" });
+    const external = within(list)
+      .getAllByRole("link")
+      .filter((link) => link.textContent !== "hello@example.com");
+    expect(external.map((link) => link.textContent)).toEqual(["GitHub", "LinkedIn"]);
+    for (const link of external) {
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+    expect(screen.queryByRole("form")).toBeNull();
+  });
+
+  it("omits the contact block cleanly when optional contact details are missing", () => {
+    render(<SiteFooter contact={{ links: [] }} />);
+
+    expect(screen.queryByText("Get in touch")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Footer contact links" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Powered by Provisionless" })).toBeTruthy();
+    expect(screen.queryByRole("form")).toBeNull();
   });
 });

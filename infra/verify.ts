@@ -33,7 +33,7 @@ export interface VerifyResult {
   ok: boolean;
 }
 
-const KEY_PATHS = ["/", "/styleguide"] as const;
+const KEY_PATHS = ["/", "/experience", "/projects", "/styleguide"] as const;
 const REDIRECT_PATHS = ["/", "/?from=alternate"] as const;
 
 function trimTrailingSlash(url: string): string {

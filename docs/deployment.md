@@ -280,7 +280,7 @@ npm run deploy:aws -- \
 
 Live verification checks over HTTPS that:
 
-- `/` and `/styleguide` return `200` with a non-empty body,
+- `/`, `/experience`, `/projects`, and `/styleguide` return `200` with a non-empty body,
 - every response carries the security headers configured in `src/lib/security-headers.ts`
   (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Strict-Transport-Security`, `Permissions-Policy`),
@@ -311,8 +311,22 @@ npm run verify:aws -- --url http://localhost:3100
 
 `--url` skips the alternate-host redirect checks unless `--domain` and `--canonical-host` are also
 supplied. `--fetch-url <url>` sends requests to a local server while still expecting canonical,
-sitemap, and redirect URLs for the configured domain. SEO metadata, sitemap, and robots checks
-report failures until those routes and metadata are implemented in the site.
+sitemap, and redirect URLs for the configured domain.
+
+## SEO measurement and performance
+
+- **Lighthouse CI:** `.github/workflows/lighthouse.yml` runs mobile Lighthouse budgets on every
+  pull request and push to `main` using `.lighthouserc.json` (Performance, Accessibility, Best
+  Practices, SEO ≥ 95; LCP ≤ 2.5s; CLS ≤ 0.1; TBT ≤ 200ms as the lab INP proxy). Local command:
+  ```bash
+  NEXT_PUBLIC_SITE_URL=https://davematiasei.provisionless.dev npm run build
+  NEXT_PUBLIC_SITE_URL=https://davematiasei.provisionless.dev npx lhci autorun
+  ```
+- **Google Search Console + Bing Webmaster Tools:** set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` and
+  `NEXT_PUBLIC_BING_SITE_VERIFICATION` repository variables, redeploy, verify the properties, and
+  submit `https://davematiasei.provisionless.dev/sitemap.xml` in both tools.
+- The off-page and launch steps (profile links, consistent name/role/photo, `sameAs`, baseline
+  measurement) are tracked in [seo-launch-checklist.md](seo-launch-checklist.md).
 
 ## Retry and rollback
 
