@@ -87,6 +87,13 @@ function successfulFetch(
     if (url.pathname === "/styleguide") {
       return responseWithHeaders(styleguideHtml(), 200, headersFor());
     }
+    if (url.pathname === "/experience" || url.pathname === "/projects") {
+      return responseWithHeaders(
+        `<!doctype html><html><head><title>${url.pathname}</title></head><body><h1>${url.pathname}</h1></body></html>`,
+        200,
+        headersFor(),
+      );
+    }
     if (url.pathname === "/sitemap.xml") {
       const headers = headersFor();
       headers.set("content-type", "application/xml");
@@ -158,8 +165,12 @@ describe("verifyWebsite", () => {
     expect(result.checks.map((check) => check.name)).toEqual(
       expect.arrayContaining([
         "GET /",
+        "GET /experience",
+        "GET /projects",
         "GET /styleguide",
         "security headers on /",
+        "security headers on /experience",
+        "security headers on /projects",
         "security headers on /styleguide",
         "SEO metadata on /",
         "JSON-LD on /",

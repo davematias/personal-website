@@ -18,6 +18,7 @@
     ".next",
     ".open-next",
     "coverage",
+    ".lighthouseci",
     "**/*.ico",
     "**/*.png"
   ]
