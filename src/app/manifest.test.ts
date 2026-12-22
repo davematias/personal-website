@@ -9,7 +9,7 @@ describe("web app manifest", () => {
     expect(result).toMatchObject({
       name: "David Matias — Personal Website",
       short_name: "David Matias",
-      description: "Personal portfolio website for David Matias.",
+      description: "Personal portfolio website for David Matias, a software engineer.",
       start_url: "/",
       display: "standalone",
       theme_color: "#1d4ed8",

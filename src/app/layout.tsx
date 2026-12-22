@@ -6,7 +6,7 @@ import { AnalyticsConsent } from "@/components/analytics-consent";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { resolveAnalyticsConfig } from "@/lib/analytics";
-import { siteMetadata, siteViewport } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteViewport } from "@/lib/site";
 
 import "./globals.css";
 
@@ -22,7 +22,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = siteMetadata;
+// Keep robots directives out of the root layout so Next.js can mark 404 responses noindex.
+export const metadata: Metadata = {
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  manifest: "/manifest.webmanifest",
+};
 
 export const viewport: Viewport = siteViewport;
 

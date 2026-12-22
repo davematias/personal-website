@@ -226,6 +226,36 @@ function writeAsset(relativePath, data) {
   process.stdout.write(`wrote ${relativePath}\n`);
 }
 
+function makeSocialPreview() {
+  const width = 1200;
+  const height = 630;
+  const size = height;
+  const offsetX = (width - size) / 2;
+  const samples = 2;
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let py = 0; py < height; py += 1) {
+    for (let px = 0; px < width; px += 1) {
+      let glyphCount = 0;
+      for (let sy = 0; sy < samples; sy += 1) {
+        for (let sx = 0; sx < samples; sx += 1) {
+          const x = px - offsetX + (sx + 0.5) / samples;
+          const y = py + (sy + 0.5) / samples;
+          if (glyphContains(x, y, size, 0.62)) {
+            glyphCount += 1;
+          }
+        }
+      }
+      const mix = glyphCount / (samples * samples);
+      const offset = (py * width + px) * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        rgba[offset + channel] = Math.round(ACCENT[channel] * (1 - mix) + GLYPH[channel] * mix);
+      }
+      rgba[offset + 3] = 255;
+    }
+  }
+  return encodePng(width, height, rgba);
+}
+
 const roundedOptions = { rounded: true, heightRatio: 0.6 };
 const squareOptions = { rounded: false, heightRatio: 0.6 };
 const maskableOptions = { rounded: false, heightRatio: 0.4 };
@@ -239,3 +269,4 @@ writeAsset(
 writeAsset("public/icons/icon-192.png", makePng(192, squareOptions));
 writeAsset("public/icons/icon-512.png", makePng(512, squareOptions));
 writeAsset("public/icons/icon-maskable-512.png", makePng(512, maskableOptions));
+writeAsset("public/social-preview.png", makeSocialPreview());
