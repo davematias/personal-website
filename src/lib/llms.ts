@@ -141,6 +141,17 @@ export function experienceMarkdown(content: SiteContent, env: SiteEnv = process.
     }
   }
 
+  if (content.education.length > 0) {
+    lines.push("## Education", "");
+    for (const education of content.education) {
+      const dates = [education.startDate, education.endDate].filter(Boolean).join(" – ");
+      const details = [dates, education.location].filter(Boolean);
+      lines.push(
+        `- ${education.degree} — ${education.institution}${details.length > 0 ? ` (${details.join(", ")})` : ""}`,
+      );
+    }
+    lines.push("");
+  }
   if (content.skills.length > 0) {
     lines.push("## Skills", "");
     for (const skill of content.skills) {
@@ -322,6 +333,15 @@ export function llmsIndex(content: SiteContent, env: SiteEnv = process.env): str
   } else {
     lines.push(`- [Work history](${baseUrl}/experience): Experience details are being updated.`);
   }
+  if (content.education.length > 0) {
+    lines.push("", "## Education", "");
+    for (const education of content.education) {
+      const dates = [education.startDate, education.endDate].filter(Boolean).join(" – ");
+      lines.push(
+        `- [${education.degree}](${baseUrl}/experience#education), ${education.institution}${dates ? ` (${dates})` : ""}`,
+      );
+    }
+  }
   lines.push("", "## Projects", "");
   if (content.projects.length > 0) {
     for (const project of content.projects) {
@@ -411,6 +431,17 @@ export function llmsFullText(content: SiteContent, env: SiteEnv = process.env): 
         lines.push(item.highlights, "");
       }
     }
+  }
+  if (content.education.length > 0) {
+    lines.push("## Education", "");
+    for (const education of content.education) {
+      const dates = [education.startDate, education.endDate].filter(Boolean).join(" – ");
+      const details = [dates, education.location].filter(Boolean);
+      lines.push(
+        `- ${education.degree} — ${education.institution}${details.length > 0 ? ` (${details.join(", ")})` : ""}`,
+      );
+    }
+    lines.push("");
   }
   if (content.skills.length > 0) {
     lines.push("## Skills", "");

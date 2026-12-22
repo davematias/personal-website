@@ -82,6 +82,29 @@ function rawFixture(overrides: Partial<RawSiteContent> = {}): RawSiteContent {
       entry("interest", { name: "Running" }, "interest-1"),
       entry("interest", { name: "Cooking", description: "Sourdough" }, "interest-2"),
     ],
+    education: [
+      entry(
+        "education",
+        {
+          institution: "Polytechnic Institute of Leiria",
+          degree: "BSc, Computer Engineering",
+          startDate: "2006",
+          endDate: "2010",
+        },
+        "edu-1",
+      ),
+      entry(
+        "education",
+        {
+          institution: "Instituto Superior Técnico, Lisbon",
+          degree: "MSc, Information Systems & Computer Engineering",
+          startDate: "2010",
+          endDate: "2012",
+          location: "Lisbon, Portugal",
+        },
+        "edu-2",
+      ),
+    ],
     certification: [
       entry(
         "certification",
@@ -175,6 +198,10 @@ describe("mapSiteContent", () => {
       { id: "interest-2", name: "Cooking", description: "Sourdough" },
       { id: "interest-1", name: "Running" },
     ]);
+    expect(content.education.map((item) => item.degree)).toEqual([
+      "MSc, Information Systems & Computer Engineering",
+      "BSc, Computer Engineering",
+    ]);
     expect(content.projects.map((item) => item.slug)).toEqual(["provisionless", "portfolio"]);
     expect(content.projects[0]).toMatchObject({
       featured: true,
@@ -215,12 +242,14 @@ describe("mapSiteContent", () => {
         certification: [],
         language: [],
         interest: [],
+        education: [],
         project: [],
       }),
     );
     expect(content.experience).toEqual([]);
     expect(content.languages).toEqual([]);
     expect(content.interests).toEqual([]);
+    expect(content.education).toEqual([]);
     expect(content.projects).toEqual([]);
     expect(content.contact.links).toEqual([]);
   });
@@ -294,6 +323,7 @@ describe("mapSiteContent", () => {
       certification: "certification",
       language: "language",
       interest: "interest",
+      education: "education",
       project: "project",
       socialLink: "social-link",
     });

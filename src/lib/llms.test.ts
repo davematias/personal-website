@@ -68,6 +68,16 @@ const CONTENT: SiteContent = {
   ],
   languages: [{ id: "l1", name: "Portuguese", proficiency: "Native" }],
   interests: [{ id: "i1", name: "Running", description: "Half marathons" }],
+  education: [
+    {
+      id: "edu-1",
+      institution: "Instituto Superior Técnico, Lisbon",
+      degree: "MSc, Information Systems & Computer Engineering",
+      startDate: "2010",
+      endDate: "2012",
+      location: "Lisbon, Portugal",
+    },
+  ],
   projects: [
     {
       id: "p1",
@@ -101,6 +111,7 @@ const EMPTY_CONTENT: SiteContent = {
   certifications: [],
   languages: [],
   interests: [],
+  education: [],
   projects: [],
 };
 
@@ -115,6 +126,7 @@ describe("llmsIndex", () => {
       "Pages",
       "Profile",
       "Experience",
+      "Education",
       "Projects",
       "Contact",
       "Full content",
@@ -177,6 +189,8 @@ describe("llmsFullText", () => {
       "- TypeScript (Languages)",
       "## Certifications",
       "- AWS Solutions Architect — AWS",
+      "## Education",
+      "- MSc, Information Systems & Computer Engineering — Instituto Superior Técnico, Lisbon (2010 – 2012, Lisbon, Portugal)",
       "## Languages",
       "- Portuguese — Native",
       "## Interests",
@@ -205,6 +219,10 @@ describe("Markdown page outputs", () => {
     const experience = experienceMarkdown(CONTENT, ENV);
     expect(experience).toContain("Canonical: https://example.com/experience");
     expect(experience).toContain("### Senior Engineer — Current Co");
+    expect(experience).toContain("## Education");
+    expect(experience).toContain(
+      "- MSc, Information Systems & Computer Engineering — Instituto Superior Técnico, Lisbon (2010 – 2012, Lisbon, Portugal)",
+    );
     expect(experience).toContain("## Skills");
     expect(experience).toContain("## Certifications");
     expect(experience).toContain("## Languages");
@@ -228,6 +246,7 @@ describe("Markdown page outputs", () => {
   it("omits empty optional sections on experience and minimal projects", () => {
     const experience = experienceMarkdown(EMPTY_CONTENT, ENV);
     expect(experience).toContain("Work history is being updated.");
+    expect(experience).not.toContain("## Education");
     expect(experience).not.toContain("## Skills");
     expect(experience).not.toContain("## Certifications");
     expect(experience).not.toContain("## Languages");

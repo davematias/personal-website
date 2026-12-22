@@ -37,6 +37,7 @@ const COLLECTIONS: Record<string, ProvisionlessContentEntry[]> = {
   certification: [],
   language: [],
   interest: [],
+  education: [],
   project: [],
 };
 
@@ -111,20 +112,20 @@ describe("createSiteContentRepository", () => {
     });
 
     const first = await repository.getSiteContent();
-    expect(source.calls).toHaveLength(8);
+    expect(source.calls).toHaveLength(9);
 
     const second = await repository.getSiteContent();
     expect(second).toBe(first);
-    expect(source.calls).toHaveLength(8);
+    expect(source.calls).toHaveLength(9);
 
     currentTime += 299_000;
     await repository.getSiteContent();
-    expect(source.calls).toHaveLength(8);
+    expect(source.calls).toHaveLength(9);
 
     currentTime += 2_000;
     const refreshed = await repository.getSiteContent();
     expect(refreshed).not.toBe(first);
-    expect(source.calls).toHaveLength(16);
+    expect(source.calls).toHaveLength(18);
   });
 
   it("supports forced refresh and explicit invalidation", async () => {
@@ -134,11 +135,11 @@ describe("createSiteContentRepository", () => {
     const first = await repository.getSiteContent();
     const fresh = await repository.getSiteContent({ fresh: true });
     expect(fresh).not.toBe(first);
-    expect(source.calls).toHaveLength(16);
+    expect(source.calls).toHaveLength(18);
 
     repository.invalidate();
     await repository.getSiteContent();
-    expect(source.calls).toHaveLength(24);
+    expect(source.calls).toHaveLength(27);
   });
 
   it("shares one in-flight load across concurrent callers", async () => {

@@ -43,6 +43,7 @@ export function createFallbackSiteContent(): SiteContent {
     certifications: [],
     languages: [],
     interests: [],
+    education: [],
     projects: [],
   };
 }

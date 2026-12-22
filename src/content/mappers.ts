@@ -2,6 +2,7 @@ import type { ProvisionlessContentEntry } from "./provisionless-client.ts";
 import type {
   Certification,
   ContactInfo,
+  Education,
   ExperienceItem,
   Interest,
   Language,
@@ -20,6 +21,7 @@ export const SITE_CONTENT_TYPES = {
   certification: "certification",
   language: "language",
   interest: "interest",
+  education: "education",
   project: "project",
   socialLink: "social-link",
 } as const;
@@ -273,6 +275,27 @@ export function mapInterests(entries: ProvisionlessContentEntry[]): Interest[] {
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
+export function mapEducation(entries: ProvisionlessContentEntry[]): Education[] {
+  const contentType = SITE_CONTENT_TYPES.education;
+  return entries
+    .map((entry) => ({
+      id: entry.id,
+      institution: requiredString(contentType, entry, "institution"),
+      degree: requiredString(contentType, entry, "degree"),
+      ...definedOnly({
+        startDate: optionalString(contentType, entry, "startDate"),
+        endDate: optionalString(contentType, entry, "endDate"),
+        location: optionalString(contentType, entry, "location"),
+        description: optionalString(contentType, entry, "description"),
+        url: httpUrl(contentType, entry, "url", false),
+      }),
+    }))
+    .sort((left, right) => {
+      const endOrder = (right.endDate ?? "").localeCompare(left.endDate ?? "");
+      return endOrder !== 0 ? endOrder : right.degree.localeCompare(left.degree);
+    });
+}
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function mapProjects(entries: ProvisionlessContentEntry[]): Project[] {
@@ -329,6 +352,7 @@ export function mapSiteContent(raw: RawSiteContent): SiteContent {
     certifications: mapCertifications(raw.certification),
     languages: mapLanguages(raw.language),
     interests: mapInterests(raw.interest),
+    education: mapEducation(raw.education),
     projects: mapProjects(raw.project),
   };
 }

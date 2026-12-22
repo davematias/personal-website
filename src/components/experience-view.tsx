@@ -72,6 +72,49 @@ export function ExperienceView({ content }: ExperienceViewProps) {
         )}
       </Section>
 
+      {content.education.length > 0 ? (
+        <Section id="education" title="Education">
+          <ul className="max-w-narrow space-y-6">
+            {content.education.map((education) => (
+              <li key={education.id}>
+                <article>
+                  <Heading as="h3">{education.degree}</Heading>
+                  <p className="mt-1 text-muted">{education.institution}</p>
+                  {education.startDate || education.endDate || education.location ? (
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-small text-muted">
+                      {education.startDate || education.endDate ? (
+                        <p>
+                          <time dateTime={education.startDate ?? education.endDate}>
+                            {[education.startDate, education.endDate].filter(Boolean).join(" – ")}
+                          </time>
+                        </p>
+                      ) : null}
+                      {education.location ? <p>{education.location}</p> : null}
+                    </div>
+                  ) : null}
+                  {education.description ? (
+                    <p className="mt-2 text-muted">{education.description}</p>
+                  ) : null}
+                  {education.url ? (
+                    <p className="mt-2">
+                      <a
+                        className={credentialLinkClass}
+                        href={education.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Programme page
+                        <span className="sr-only">: {education.degree}</span>
+                      </a>
+                    </p>
+                  ) : null}
+                </article>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {content.skills.length > 0 ? (
         <Section id="skills" title="Skills">
           <ul className="flex max-w-narrow flex-wrap gap-2">
