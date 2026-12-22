@@ -73,6 +73,8 @@ No environment variables are required by the current scaffold. Deployment and ru
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console verification token (optional)         |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION`   | Bing Webmaster Tools verification token (optional)          |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`        | GA4 measurement ID (optional, production + consent only)    |
+| `PROVISIONLESS_API_USERNAME`           | Server-only API username (Lambda only, never browser)       |
+| `PROVISIONLESS_API_PASSWORD`           | Server-only API password (Lambda only, never browser)       |
 
 See [docs/api.md](docs/api.md) for the Provisionless API contract, [docs/deployment.md](docs/deployment.md) for deployment setup and commands, [docs/analytics.md](docs/analytics.md) for consent-gated GA4 analytics, and [docs/llms.md](docs/llms.md) for the LLM-friendly outputs.
 

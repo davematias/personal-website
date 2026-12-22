@@ -59,6 +59,12 @@ Lambda environment (blank values are omitted):
 Do not put secrets in these variables: values are available in browser and Lambda output. Keep
 local secrets in `.env.local` or your shell environment.
 
+Server-only Provisionless API credentials (`PROVISIONLESS_API_USERNAME` and
+`PROVISIONLESS_API_PASSWORD`) are never included in the build environment. The GitHub Actions
+deploy workflow forwards them from repository secrets to the website Lambda environment only. See
+[api.md](api.md) for client usage, least-privilege account setup, rotation, and authenticated
+health checks.
+
 ## One-time AWS setup
 
 The deployment workflow authenticates to AWS with GitHub OIDC; there are no AWS access keys in the
@@ -166,6 +172,13 @@ the production AWS account and region deliberately and attach a budget alert.
 
    ```bash
    gh secret set CLOUDFLARE_API_TOKEN --repo davematias/personal-website
+   ```
+
+   Also store the server-only Provisionless API credentials used by the website Lambda:
+
+   ```bash
+   gh secret set PROVISIONLESS_API_USERNAME --repo davematias/personal-website
+   gh secret set PROVISIONLESS_API_PASSWORD --repo davematias/personal-website
    ```
 
 5. Configure the repository variables:

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_REGION,
+  apiCredentialEnvironment,
   buildEnvironment,
   deriveAlternateHost,
   normalizeHostname,
@@ -71,6 +72,46 @@ describe("siteEnvironment", () => {
       NEXT_PUBLIC_SITE_URL: "https://example.com",
       PROVISIONLESS_API_URL: "https://api.example.com",
     });
+  });
+
+  it("never forwards server-only API credentials to the build environment", () => {
+    expect(
+      buildEnvironment(
+        { siteUrl: "https://example.com" },
+        {
+          PROVISIONLESS_API_USERNAME: "reader",
+          PROVISIONLESS_API_PASSWORD: "secret",
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123456",
+        },
+      ),
+    ).toEqual({
+      NEXT_PUBLIC_SITE_URL: "https://example.com",
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123456",
+    });
+  });
+});
+
+describe("apiCredentialEnvironment", () => {
+  it("returns trimmed username and raw password only when both are configured", () => {
+    expect(
+      apiCredentialEnvironment({
+        PROVISIONLESS_API_USERNAME: " reader ",
+        PROVISIONLESS_API_PASSWORD: " secret ",
+      }),
+    ).toEqual({ PROVISIONLESS_API_USERNAME: "reader", PROVISIONLESS_API_PASSWORD: " secret " });
+    expect(apiCredentialEnvironment({})).toEqual({});
+  });
+
+  it("rejects partially configured credentials", () => {
+    expect(() => apiCredentialEnvironment({ PROVISIONLESS_API_USERNAME: "reader" })).toThrow(
+      /PROVISIONLESS_API_USERNAME and PROVISIONLESS_API_PASSWORD/,
+    );
+    expect(() =>
+      apiCredentialEnvironment({
+        PROVISIONLESS_API_USERNAME: "reader",
+        PROVISIONLESS_API_PASSWORD: " ",
+      }),
+    ).toThrow(/must both be set/);
   });
 });
 

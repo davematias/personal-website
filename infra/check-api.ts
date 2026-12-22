@@ -1,5 +1,9 @@
 import { fileURLToPath } from "node:url";
 
+import {
+  createProvisionlessClient,
+  ProvisionlessApiError,
+} from "../src/content/provisionless-client.ts";
 import { requireProvisionlessApiUrl } from "../src/lib/config.ts";
 
 export interface ApiCheckResult {
@@ -45,10 +49,13 @@ export async function checkProvisionlessApi(
 
 const CHECK_API_HELP = `Usage: npm run check:api -- [options]
 
-Checks that the existing Provisionless API is reachable and healthy.
+Checks that the existing Provisionless API is reachable and healthy. With --auth, signs in with
+the server-only PROVISIONLESS_API_USERNAME and PROVISIONLESS_API_PASSWORD credentials, verifies
+the session with /auth/me, and prints the authenticated username.
 
 Options:
   --url <url>   API base URL (default: $PROVISIONLESS_API_URL)
+  --auth        Also verify authenticated access using the configured API credentials
   -h, --help    Show this help
 `;
 
@@ -63,9 +70,12 @@ export async function runCheckApiCli(
   }
   try {
     let baseUrl: string | undefined;
+    let auth = false;
     for (let index = 0; index < argv.length; index += 1) {
       const raw = argv[index] ?? "";
-      if (raw === "--url" || raw.startsWith("--url=")) {
+      if (raw === "--auth") {
+        auth = true;
+      } else if (raw === "--url" || raw.startsWith("--url=")) {
         const value = raw.includes("=") ? raw.slice(raw.indexOf("=") + 1) : argv[++index];
         if (!value) {
           throw new Error("Missing value for --url");
@@ -84,6 +94,30 @@ export async function runCheckApiCli(
       return 1;
     }
     process.stdout.write(`[api] ${resolvedUrl} is healthy (HTTP ${result.status})\n`);
+
+    if (auth) {
+      try {
+        const client = createProvisionlessClient({
+          baseUrl: resolvedUrl,
+          env,
+          fetchImpl,
+        });
+        await client.login();
+        const user = await client.getCurrentUser();
+        process.stdout.write(
+          `[api] authenticated as ${user.username} at ${resolvedUrl} (session verified)\n`,
+        );
+      } catch (error) {
+        const detail =
+          error instanceof ProvisionlessApiError
+            ? `${error.code}: ${error.message}`
+            : error instanceof Error
+              ? error.message
+              : String(error);
+        process.stderr.write(`[api] authenticated check failed for ${resolvedUrl}: ${detail}\n`);
+        return 1;
+      }
+    }
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

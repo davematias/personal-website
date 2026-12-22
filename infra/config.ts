@@ -22,6 +22,31 @@ export function siteEnvironment(
   return variables;
 }
 
+/**
+ * Server-only Provisionless API credentials forwarded to the website Lambda environment. These
+ * are never passed to the build environment or exposed through NEXT_PUBLIC_ variables.
+ */
+export function apiCredentialEnvironment(
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const username = env.PROVISIONLESS_API_USERNAME?.trim();
+  const password = env.PROVISIONLESS_API_PASSWORD;
+  const hasUsername = username !== undefined && username !== "";
+  const hasPassword = password !== undefined && password.trim() !== "";
+  if (!hasUsername && !hasPassword) {
+    return {};
+  }
+  if (!hasUsername || !hasPassword || username === undefined || password === undefined) {
+    throw new Error(
+      "PROVISIONLESS_API_USERNAME and PROVISIONLESS_API_PASSWORD must both be set for deployment",
+    );
+  }
+  return {
+    PROVISIONLESS_API_USERNAME: username,
+    PROVISIONLESS_API_PASSWORD: password,
+  };
+}
+
 /** Environment passed to the OpenNext build: public variables plus the canonical site URL. */
 export function buildEnvironment(
   config: Pick<WebsiteDeployConfig, "siteUrl">,
@@ -134,6 +159,8 @@ Environment:
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION  Search Console verification token, passed to build and Lambda
   NEXT_PUBLIC_BING_SITE_VERIFICATION    Bing Webmaster verification token, passed to build and Lambda
   NEXT_PUBLIC_GA_MEASUREMENT_ID         GA4 measurement ID, passed to build and Lambda (consent-gated)
+  PROVISIONLESS_API_USERNAME   Server-only Provisionless API username, forwarded to Lambda only
+  PROVISIONLESS_API_PASSWORD   Server-only Provisionless API password, forwarded to Lambda only
   NEXT_PUBLIC_SITE_URL         Set automatically when the deploy script builds the site
 `;
 
