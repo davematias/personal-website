@@ -52,6 +52,21 @@ export interface PageMetadataOptions {
   noindex?: boolean;
 }
 
+/** Search Console / Bing Webmaster HTML-tag verification metadata from public env vars. */
+export function verificationMetadata(
+  env: SiteEnv = process.env,
+): NonNullable<Metadata["verification"]> | undefined {
+  const google = env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  const bing = env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+  if (!google && !bing) {
+    return undefined;
+  }
+  return {
+    ...(google ? { google } : {}),
+    ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+  };
+}
+
 export function pageMetadata({
   title,
   description,
@@ -65,6 +80,7 @@ export function pageMetadata({
   const production = isProductionSite(env);
   const indexable = production && !noindex;
   const markdownPath = noindex ? undefined : markdownPathFor(path);
+  const verification = verificationMetadata(env);
 
   return {
     metadataBase: new URL(baseUrl),
@@ -72,6 +88,7 @@ export function pageMetadata({
     description,
     applicationName: SITE_NAME,
     manifest: "/manifest.webmanifest",
+    ...(verification ? { verification } : {}),
     alternates: {
       canonical,
       ...(markdownPath ? { types: { "text/markdown": `${baseUrl}${markdownPath}` } } : {}),
