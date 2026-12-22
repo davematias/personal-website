@@ -8,17 +8,21 @@ entries and validated/mapped by `src/content/mappers.ts`; server code reads it t
 
 Create these content types in the Provisionless admin (the slugs must match exactly):
 
-| Content type slug | Multiple entries? | Fields                                                                                                                                                                                                                                               |
-| ----------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profile`         | Single            | `name` (string, required), `role` (string, required), `headline`, `summary`, `about`, `location`, `avatarUrl`, `email`, `contactNote`                                                                                                                |
-| `social-link`     | Yes               | `label` (string, required), `url` (string URL, required)                                                                                                                                                                                             |
-| `experience`      | Yes               | `company` (string, required), `title` (string, required), `startDate`, `endDate`, `location`, `summary`, `highlights`                                                                                                                                |
-| `skill`           | Yes               | `name` (string, required), `category`, `featured` (boolean)                                                                                                                                                                                          |
-| `certification`   | Yes               | `name` (string, required), `issuer`, `issuedDate`, `credentialUrl`                                                                                                                                                                                   |
-| `project`         | Yes               | `slug` (string, required, lowercase kebab-case and unique), `title` (string, required), `summary` (string, required), `role`, `contributions`, `technologies`, `outcome`, `category`, `url`, `repoUrl`, `imageUrl`, `imageAlt`, `featured` (boolean) |
+| Content type slug | Multiple entries? | Fields                                                                                                                                                                                                                       |
+| ----------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile`         | Single            | `name` (string, required), `role` (string, required), `headline`, `summary`, `about`, `location`, `email`, `contactNote`                                                                                                     |
+| `social-link`     | Yes               | `label` (string, required), `url` (string URL, required)                                                                                                                                                                     |
+| `experience`      | Yes               | `company` (string, required), `title` (string, required), `startDate`, `endDate`, `location`, `summary`, `highlights`                                                                                                        |
+| `skill`           | Yes               | `name` (string, required), `category`, `featured` (boolean)                                                                                                                                                                  |
+| `certification`   | Yes               | `name` (string, required), `issuer`, `issuedDate`, `credentialUrl`                                                                                                                                                           |
+| `project`         | Yes               | `slug` (string, required, lowercase kebab-case and unique), `title` (string, required), `summary` (string, required), `role`, `contributions`, `technologies`, `outcome`, `category`, `url`, `repoUrl`, `featured` (boolean) |
 
 Text fields are trimmed; empty optional fields become `undefined`. For the single `profile` content
 type, the most recently updated entry wins.
+
+Images are intentionally not part of the model yet: Provisionless has no image/media field type or
+admin image picker, so we will not fake them with plain URL text fields. Add profile/project image
+fields once the image field type and picker ship in Provisionless.
 
 ## Ordering
 

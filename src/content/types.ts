@@ -12,7 +12,6 @@ export interface Profile {
   summary?: string;
   about?: string;
   location?: string;
-  avatarUrl?: string;
 }
 
 export interface ContactInfo {
@@ -60,8 +59,6 @@ export interface Project {
   category?: string;
   url?: string;
   repoUrl?: string;
-  imageUrl?: string;
-  imageAlt?: string;
   featured: boolean;
 }
 
