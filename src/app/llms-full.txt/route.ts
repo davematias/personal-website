@@ -1,9 +1,11 @@
+import { getSiteContent } from "@/content/site-content";
 import { llmsFullText } from "@/lib/llms";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export function GET(): Response {
-  return new Response(llmsFullText(), {
+export async function GET(): Promise<Response> {
+  const content = await getSiteContent();
+  return new Response(llmsFullText(content), {
     headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }

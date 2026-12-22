@@ -1,9 +1,11 @@
+import { getSiteContent } from "@/content/site-content";
 import { llmsIndex } from "@/lib/llms";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export function GET(): Response {
-  return new Response(llmsIndex(), {
+export async function GET(): Promise<Response> {
+  const content = await getSiteContent();
+  return new Response(llmsIndex(content), {
     headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }
