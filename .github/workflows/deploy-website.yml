@@ -75,6 +75,9 @@ jobs:
         run: npm run build:lambda
 
       - name: Deploy website
+        env:
+          PROVISIONLESS_API_USERNAME: ${{ secrets.PROVISIONLESS_API_USERNAME }}
+          PROVISIONLESS_API_PASSWORD: ${{ secrets.PROVISIONLESS_API_PASSWORD }}
         run: >-
           npm run deploy:aws --
           --domain "$DOMAIN"
