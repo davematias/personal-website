@@ -26,6 +26,8 @@ const content: SiteContent = {
   ],
   skills: [],
   certifications: [],
+  languages: [],
+  interests: [],
   projects: [
     {
       id: "p1",
@@ -43,6 +45,8 @@ const fallbackContent: SiteContent = {
   experience: [],
   skills: [],
   certifications: [],
+  languages: [],
+  interests: [],
   projects: [],
 };
 

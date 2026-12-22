@@ -47,6 +47,18 @@ export interface Certification {
   credentialUrl?: string;
 }
 
+export interface Language {
+  id: string;
+  name: string;
+  proficiency?: string;
+}
+
+export interface Interest {
+  id: string;
+  name: string;
+  description?: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -68,5 +80,7 @@ export interface SiteContent {
   experience: ExperienceItem[];
   skills: Skill[];
   certifications: Certification[];
+  languages: Language[];
+  interests: Interest[];
   projects: Project[];
 }

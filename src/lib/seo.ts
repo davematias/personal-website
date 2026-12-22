@@ -159,12 +159,19 @@ export function breadcrumbJsonLd(
 
 export function buildSitemap(env: SiteEnv = process.env): MetadataRoute.Sitemap {
   const baseUrl = siteUrl(env);
+  const lastModified = new Date();
   return [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 1,
+    },
+    {
+      url: `${baseUrl}/experience`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
   ];
 }

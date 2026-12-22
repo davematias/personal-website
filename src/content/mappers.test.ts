@@ -74,6 +74,14 @@ function rawFixture(overrides: Partial<RawSiteContent> = {}): RawSiteContent {
       entry("skill", { name: "TypeScript", category: "Languages", featured: true }, "skill-2"),
       entry("skill", { name: "AWS", category: "Cloud" }, "skill-3"),
     ],
+    language: [
+      entry("language", { name: "Portuguese", proficiency: "Native" }, "lang-1"),
+      entry("language", { name: "English", proficiency: "Fluent" }, "lang-2"),
+    ],
+    interest: [
+      entry("interest", { name: "Running" }, "interest-1"),
+      entry("interest", { name: "Cooking", description: "Sourdough" }, "interest-2"),
+    ],
     certification: [
       entry(
         "certification",
@@ -159,6 +167,14 @@ describe("mapSiteContent", () => {
       "AWS Solutions Architect",
       "Old Cert",
     ]);
+    expect(content.languages).toEqual([
+      { id: "lang-2", name: "English", proficiency: "Fluent" },
+      { id: "lang-1", name: "Portuguese", proficiency: "Native" },
+    ]);
+    expect(content.interests).toEqual([
+      { id: "interest-2", name: "Cooking", description: "Sourdough" },
+      { id: "interest-1", name: "Running" },
+    ]);
     expect(content.projects.map((item) => item.slug)).toEqual(["provisionless", "portfolio"]);
     expect(content.projects[0]).toMatchObject({
       featured: true,
@@ -197,10 +213,14 @@ describe("mapSiteContent", () => {
         experience: [],
         skill: [],
         certification: [],
+        language: [],
+        interest: [],
         project: [],
       }),
     );
     expect(content.experience).toEqual([]);
+    expect(content.languages).toEqual([]);
+    expect(content.interests).toEqual([]);
     expect(content.projects).toEqual([]);
     expect(content.contact.links).toEqual([]);
   });
@@ -272,6 +292,8 @@ describe("mapSiteContent", () => {
       experience: "experience",
       skill: "skill",
       certification: "certification",
+      language: "language",
+      interest: "interest",
       project: "project",
       socialLink: "social-link",
     });
